@@ -18,7 +18,7 @@
 
 The _Digest_ is the definitive Roman law compendium compiled under emperor Justinian I (533 CE). The project applies computational methods to the _Digest_ text to get deep insights about Roman law which would supplement and guide close reading research.
 
-The research is carried out at the University of Surrey School of Law as part of an Early Career Research Fellowship funded by The Leverhulme Trust (ECF-2019-418). The project's current public [GitLab repository](https://gitlab.eps.surrey.ac.uk/mr0048/pydigest) includes scripts and files accompanied by detailed documentation.
+The research is carried out at the University of Surrey School of Law as part of an Early Career Research Fellowship funded by The Leverhulme Trust (ECF-2019-418) and continued at Royal Holloway Law School. The project's current public [GitHub repository](https://github.com/marton-ribary/pyDigest/) includes scripts and files accompanied by detailed documentation.
 
 <img src="/images/Leverhulme_Trust_RGB_blue.png"  height="120">
 

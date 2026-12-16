@@ -101,8 +101,10 @@ def main():
             mass char(1),
             -- number of the reference in the original Bluhme-Krüger Ordo published in Mommsen's print edition of the _Digest_
             bko_no smallint,
-            -- number of the reference in the revised Bluhme-Krüger Ordo published in Honoré's 2006 article
-            bko_rev_no smallint,
+            -- number of the reference in the revised Bluhme-Krüger Ordo published in Honoré's 2006 article. Stored as text: Honoré
+            -- interpolates some entries between Krüger's integers (e.g. "46 bis" for Marcell. l. s. resp., bko.id 233, sitting
+            -- between Ulp. l. s. reg. at 46 and the next entry at 47, both in group g/regulae), which a plain integer can't hold.
+            bko_rev_no varchar(10),
             -- type of the group in Honoré's second-tier classification of juristic works
             group_type varchar(10),
             -- number of the group in Honoré's second-tier classification of juristic works

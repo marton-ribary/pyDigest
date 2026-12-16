@@ -135,6 +135,11 @@ with `bko.id=11`. Every other entry near it in the sequence (`bko_no` 57, 58, 60
 overall 1-275 `bko_rev_no` sequence. Both facts point the same way, so
 `bko.id=233`'s `bko_rev_no` was corrected from 46 to 59.
 
+**Superseded — see §5.** This was a reasonable inference from the data alone, but
+it was wrong: 59 turned out to be `bko.id=233`'s own Krüger number (`bko_no`),
+not its Honoré number. The real fix, confirmed directly against Honoré's 2006
+article, is in §5.
+
 ### 4.5 Literal `"nan"` strings
 
 185 cells across `work.title` (5), `work.ref` (14), `bko.mass` (25),
@@ -151,7 +156,31 @@ check this document uses to describe the database — referential integrity, the
 three-way jurist consistency check (both via `bko` and via `work`/`book`), the
 duplicate scans, and the `"nan"` scan — now returns clean.
 
-## 5. Repository hygiene
+## 5. Correcting §4.4: the real Honoré number is "46 bis", not 59
+
+§4.4's fix (46 → 59) assumed the collision was a simple transcription slip. It
+wasn't: 59 is `bko.id=233`'s own Krüger number — already correctly stored,
+untouched, in `bko_no` — not its Honoré number at all.
+
+The real answer, confirmed directly against Honoré's 2006 article ("Justinian's
+Digest. The distribution of authors and works to the three committees," *Roman
+Legal Tradition* 3 (2006): 1–47): Honoré's revised number for "Marcell. l. s.
+resp." (Marcellus 1 *responsorum*) is **"46 bis"** — an intercalary number he
+inserts between his own 46 (`bko.id=11`, "Ulp. l. s. reg.") and 47, keeping both
+in group `g` ("regulae"). The original pipeline's loader evidently truncated
+"46 bis" down to "46" when populating `bko_rev_no`, which is exactly what
+created the collision in the first place — and exactly why §4.4's pattern-based
+guess (which only had the *numbers* to go on, not Honoré's own text) landed on
+the wrong resolution.
+
+"46 bis" isn't representable as a plain integer, so `bko_rev_no`'s column type
+was widened from `smallint` to `varchar(10)` (see `D_sql_create_tables.py`).
+Nothing joins on `bko_rev_no` — the real relational link is `text.bko_id` →
+`bko.id` — so widening it is safe; every other row's existing integer value is
+preserved, just stored as its text form (e.g. `46` → `"46"`). Fix and
+verification: `sql/fix_bko_rev_no_46bis.py`.
+
+## 6. Repository hygiene
 
 This copy of the repository omits a small number of files from the original GitLab
 repository that are build/editor artifacts rather than project content:

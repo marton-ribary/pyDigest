@@ -1,6 +1,13 @@
 ## Relational database of Justinian's _Digest_ in SQLite
 
-The _Digest_ is the definitive Roman law compendium compiled under emperor Justinian I (533 CE). The text is arranged in 50 books, 432 thematic sections, 9132 quoted passages and 21055 text units. This relational database presents the _Digest_ in interlinked data tables chained together by unique keys. The `digest.db` database can be used for generating advanced analytical insights about Roman law as represented by the _Digest_ and for searching text and associated data in a staructured and efficient manner.
+> **Corrected release (this version).** An audit of the originally-deposited `digest.db`
+> found that its `text.bko_id` column — which Bluhme-Krüger Ordo entry each text unit's
+> underlying work belongs to — was wrong for over 90% of text units, plus a number of
+> smaller issues (duplicate rows, missing passages, a few mis-attributions). All of it is
+> fixed here. The full audit trail, with before/after verification for every fix, is kept
+> in `CORRECTIONS.md` in the project's [GitHub repository](https://github.com/marton-ribary/pyDigest).
+
+The _Digest_ is the definitive Roman law compendium compiled under emperor Justinian I (533 CE). The text is arranged in 50 books, 432 thematic sections, 9132 quoted passages and 21,059 text units. This relational database presents the _Digest_ in interlinked data tables chained together by unique keys. The `digest.db` database can be used for generating advanced analytical insights about Roman law as represented by the _Digest_ and for searching text and associated data in a staructured and efficient manner.
 
 The research is carried out at the University of Surrey School of Law as part of an Early Career Research Fellowship funded by The Leverhulme Trust (ECF-2019-418). The project's public [GitLab repository](https://gitlab.eps.surrey.ac.uk/mr0048/pydigest) includes scripts and files used for creating the database accompanied by detailed documentation.
 
@@ -52,7 +59,9 @@ Alternatively, one may export tables and results of `SQL` statements as `csv` fl
 
 #### 2.1 `text`
 
-The core "text" table includes the 21,055 text units with foreign keys which chain text units in many-to-one relationships to supplementary information stored in other tables. The text is pulled from the Amanuensis software[^1] incorporating the the text from the ROMTEXT database.[^2] The text itself is from Theodor Mommsen's printed edition of the _Digest_.[^3] The numbering by books, sections, passages and text units follows the schoalrly convention. In Mommsen, if a passage includes multiple sentences (here denoted as "text units"), the first one is marked by "r.", the second by "1" and so on. This zero numbering is reflected in the database with "0" replacing Mommsen's "r."
+The core "text" table includes the 21,059 text units with foreign keys which chain text units in many-to-one relationships to supplementary information stored in other tables. The text is pulled from the Amanuensis software[^1] incorporating the the text from the ROMTEXT database.[^2] The text itself is from Theodor Mommsen's printed edition of the _Digest_.[^3] The numbering by books, sections, passages and text units follows the schoalrly convention. In Mommsen, if a passage includes multiple sentences (here denoted as "text units"), the first one is marked by "r.", the second by "1" and so on. This zero numbering is reflected in the database with "0" replacing Mommsen's "r."
+
+A handful of passages (currently three: D.36.1.45, D.36.1.84, D.36.1.85) are printed by Mommsen without a named jurist or work. For these, "jurist_id", "header", "bko_id" and "book_id" are left blank (`NULL`) rather than guessed. Separately, one passage (D.23.2.57a) carries a letter suffix in Mommsen's own numbering, distinguishing it from the numbered passage before it (D.23.2.57); the "passage_suffix" column holds that letter and is blank (`NULL`) for every other row.
 
 #### 2.2 `jurist`
 
@@ -60,11 +69,11 @@ The "jurist" table lists the 37 jurists quoted in the _Digest_ with estimated da
 
 #### 2.3 `book`
 
-The "book" table lists the 1381 individual books from which text units are quoted. The shorthand referemce in the "ref" column follows the format of inscriptions attached to text units in ROMTEXT.
+The "book" table lists the 1,375 individual books from which text units are quoted. The shorthand referemce in the "ref" column follows the format of inscriptions attached to text units in ROMTEXT.
 
 #### 2.4 `work`
 
-The "work" table aggregate books which constitute one larger multi-volume work. There are 250 works quoted in the _Digest_.
+The "work" table aggregate books which constitute one larger multi-volume work. There are 249 works quoted in the _Digest_.
 
 #### 2.5 `section`
 
@@ -78,7 +87,7 @@ The "bko" table presents information related to the theory about the _Digest_'s 
 
 The graph below is a visual representation of the tables in the database. Each table includes an "id" as primary key (PK) and one or more foreign keys (FK) which point to the "id" columnn of a different table. It is by foreign keys that the tables are chained together in many-to-one relationships. The entity boxes for the tables include the names and datatypes of the columns where "tinyint" and "smallint" are two types of integer, "varchar" is a limited length, while "text" is an unlimited length text type. The three colours indicate the three different sources from which the tables are created. Tables in shaded blue are created from the same source as the core "text" table, i.e. the _Digest_ text as presented in Amanuensis, but they were separated to structure the information.
 
-![SQL schema graph of the _Digest_ database](https://gitlab.eps.surrey.ac.uk/mr0048/pydigest/-/raw/master/images/D_sql.svg)
+![SQL schema graph of the _Digest_ database](https://raw.githubusercontent.com/marton-ribary/pyDigest/master/images/D_sql.svg)
 
 ### 3. Sample SQL queries
 

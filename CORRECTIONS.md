@@ -75,20 +75,81 @@ re-running the same three-way jurist-consistency check used in the original audi
 * D. 1.1.1 now resolves to `bko.id = 6`, `ref = 'Ulp. inst.'`, `jurist = 'Ulpianus'`,
   as expected.
 
-## 4. Other issues noted but not altered
+## 4. Minor issues: found, and now fixed
 
-The original audit also flagged a small number of minor, lower-severity issues that
-are **not** changed in this copy of the database, and are left as documented known
-issues for a future pass:
+A second pass (18 December 2026) addressed every minor/lower-severity issue the
+original audit had flagged but left alone. The fix script is kept in the repo as
+`sql/fix_minor_data_issues.py` for a full, re-runnable record of exactly what
+changed and why; the summary below is the same reasoning in prose.
 
-* A handful of literal string `"nan"` values in some text columns (from pandas
-  `NaN`s being cast to `str` at export time rather than being left as proper SQL
-  NULLs).
-* A small number of duplicate rows in the `work` table and duplicate `book_no` /
-  `bko_rev_no` values.
+### 4.1 The one remaining work/book mismatch
 
-None of these affect the `bko`/`text` linkage fixed above, and none were found to
-be as severe as the primary bug.
+The original audit's work/book check had 2 mismatches out of 21,055 (both from one
+book). Investigating that book (`book.id=101`, ref `"Furius 1 ad ed."`) found three
+text units sharing it, two already correctly tagged `jurist_id=8`
+(Furius Anthianus) / `bko_id=292` ("Furius ad ed.") and one (`text.id=812`)
+incorrectly tagged `jurist_id=12` (Iulianus) / `bko_id=174` ("Iul. ex Minic."). The
+book itself had never had a legitimate home: it was filed under `work.id=16`, a
+row labelled "Iulianus / ex Minicio" that, on inspection, existed *only* to hold
+this one misfiled book — no genuine Iulianus book pointed to it. Furius Anthianus
+had no `work` row at all, despite having his own `bko` entry (`id=292`,
+"ad edictum").
+
+Fix: corrected `text.id=812` to match its two siblings (`jurist_id=8`,
+`bko_id=292`); created a new `work` row (`id=250`, jurist Furius Anthianus, title
+"ad edictum") since none existed; repointed `book.id=101` to it; deleted the
+now-empty phantom `work.id=16`. The work/book check is now 0/21,055, matching the
+`bko` check.
+
+### 4.2 Duplicate `work` rows
+
+Of the 13 pairs the original "same jurist + same `ref`" query flagged, only 7 were
+genuine duplicates (identical `ref` *and* `title`, one arbitrarily split across two
+ids by the pipeline). The other 6 apparent "pairs" (Marcellus, Marcianus, and a
+3-way group under Paulus) were a false positive of that query: they share only a
+*missing* `ref` (`NULL`/`"nan"`), while their `title`s show they are genuinely
+different works. Those were correctly left as separate rows.
+
+The 7 genuine duplicates were merged (books repointed to the majority id, the
+minority row deleted): Gaius *ad edictum provinciale*, Gaius *regularum*,
+Papinianus *de adulteriis*, Paulus *de adulteriis*, Paulus *regularum*, Pomponius
+*enchiridii*, Ulpianus *regularum*.
+
+### 4.3 Duplicate `book_no` within the same work
+
+All 6 flagged groups turned out to be the same underlying book, split into two
+rows by an inconsistency in the source text: five by stray punctuation or
+whitespace (an extra period or double space in the `ref`, e.g. `"Call. 0 x."` vs
+`"Call. 0. x."`), and one — Iavolenus's epitome of Labeo's posthumous works, book
+6 — by an inconsistent citation abbreviation (`"Iav. 6 ex post. Labeonis."` vs
+`"Lab. 6 ex post. Labeonis."`); every text unit under both ids already correctly
+carried `jurist_id` = Iavolenus, confirming it's one book cited two ways rather
+than a real jurist mix-up. Each pair was merged (texts repointed to whichever id
+had more of them, the other row deleted).
+
+### 4.4 Duplicate `bko_rev_no`
+
+`bko.id=233` ("Marcell. l. s. resp.", `bko_no=59`) had `bko_rev_no=46`, colliding
+with `bko.id=11`. Every other entry near it in the sequence (`bko_no` 57, 58, 60,
+61) has `bko_rev_no == bko_no`; and 59 was the *only* number missing from the
+overall 1-275 `bko_rev_no` sequence. Both facts point the same way, so
+`bko.id=233`'s `bko_rev_no` was corrected from 46 to 59.
+
+### 4.5 Literal `"nan"` strings
+
+185 cells across `work.title` (5), `work.ref` (14), `bko.mass` (25),
+`bko.group_type` (25), `bko.group_name` (111) and `bko.title` (5) held the literal
+text `"nan"` (a pandas-to-SQL export artifact) instead of a proper SQL `NULL`. All
+185 were set to `NULL`.
+
+### 4.6 Result
+
+Row counts after these fixes: `work` 250 → 243 (7 duplicates merged, 1 phantom
+deleted, 1 new row added), `book` 1,381 → 1,375 (6 duplicates merged), `text`
+unchanged at 21,055 (one row corrected in place, none added or removed). Every
+check this document uses to describe the database — referential integrity, the
+three-way jurist consistency check (both via `bko` and via `work`/`book`), the
+duplicate scans, and the `"nan"` scan — now returns clean.
 
 ## 5. Repository hygiene
 

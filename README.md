@@ -2,8 +2,11 @@
 
 > **This is a corrected copy of the original [GitLab repository](https://gitlab.surrey.ac.uk/mr0048/pydigest).**
 > A data-integrity audit found that `text.bko_id` was joined to the wrong `bko` row
-> for 91.3% of the *Digest*'s 21,055 text units. The root cause and the fix applied
-> here (in `sql/D_sql_load_data.py` and `sql/digest.db`) are documented in full in
+> for 91.3% of the *Digest*'s 21,055 text units, plus a handful of smaller issues
+> (a misfiled book, some duplicate `work`/`book` rows, one duplicate Honoré
+> reference number, and 185 literal `"nan"` strings left by a pandas export bug).
+> All of it is fixed in `sql/digest.db` here. The root cause and every fix are
+> documented in full, with before/after verification numbers, in
 > [`CORRECTIONS.md`](/CORRECTIONS.md). A small number of files present in the
 > original repository (compiler/editor artifacts, and the large intermediate
 > `dump/` CSV snapshots from the data pipeline) were intentionally left out of this

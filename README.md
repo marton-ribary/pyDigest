@@ -20,7 +20,7 @@ The _Digest_ is the definitive Roman law compendium compiled under emperor Justi
 
 The research is carried out at the University of Surrey School of Law as part of an Early Career Research Fellowship funded by The Leverhulme Trust (ECF-2019-418). The project's current public [GitLab repository](https://gitlab.eps.surrey.ac.uk/mr0048/pydigest) includes scripts and files accompanied by detailed documentation.
 
-<img src="/images/Leverhulme_Trust_RGB_blue.png"  height="120"> <img src="/images/Surrey_SoL_logo.jpg"  height="160"> <img src="/images/gitlab-logo-gray-rgb.png"  height="120">
+<img src="/images/Leverhulme_Trust_RGB_blue.png"  height="120">
 
 ## Project components
 

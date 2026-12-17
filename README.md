@@ -2,7 +2,7 @@
 
 > **This is a corrected copy of the original [GitLab repository](https://gitlab.surrey.ac.uk/mr0048/pydigest).**
 > A data-integrity audit found that `text.bko_id` was joined to the wrong `bko` row
-> for 91.3% of the *Digest*'s 21,055 text units, plus a handful of smaller issues
+> for 91.3% of the *Digest*'s 21,058 text units, plus a handful of smaller issues
 > (a misfiled book, some duplicate `work`/`book` rows, one Honoré reference number
 > that needed Honoré's intercalary "46 bis" notation rather than a plain integer,
 > and 185 literal `"nan"` strings left by a pandas export bug). A further round
